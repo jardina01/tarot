@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Tarot de Marseille — 過去・現在・未来</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --deep: #0d0618;
+    --deep2: #160924;
+    --deep3: #1f0f30;
+    --card-bg: #120820;
+    --text: #e8dfc8;
+    --text-muted: #9b8f7a;
+    --border: rgba(201,168,76,0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--deep);
+    color: var(--text);
+    font-family: 'Noto Serif JP', serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 65%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 35%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 55%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 15%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 90%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 50%, rgba(255,255,255,0.2) 0%, transparent 100%),
+      radial-gradient(1px 1px at 33% 40%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 77% 70%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 18% 45%, rgba(255,255,255,0.3) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0 20px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 60px 20px 40px;
+    position: relative;
+  }
+
+  .header-ornament {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 16px;
+  }
+
+  header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(22px, 5vw, 38px);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: var(--gold-light);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  header p {
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 24px auto;
+    max-width: 300px;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+  }
+  .divider-gem {
+    color: var(--gold);
+    font-size: 10px;
+    opacity: 0.8;
+  }
+
+  /* Screen system */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── START SCREEN ── */
+  #screen-start { text-align: center; padding-bottom: 80px; }
+
+  .intro-text {
+    font-size: 14px;
+    line-height: 2;
+    color: var(--text-muted);
+    max-width: 420px;
+    margin: 0 auto 48px;
+    letter-spacing: 0.05em;
+  }
+
+  .deck-wrapper {
+    display: inline-block;
+    position: relative;
+    cursor: pointer;
+    margin-bottom: 32px;
+  }
+
+  .deck-stack {
+    position: relative;
+    width: 130px;
+    height: 210px;
+    margin: 0 auto;
+  }
+
+  .deck-card {
+    position: absolute;
+    width: 120px;
+    height: 198px;
+    border-radius: 10px;
+    border: 1px solid var(--gold);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.3s ease;
+  }
+  .deck-card:nth-child(1) { transform: translate(5px, 6px) rotate(2deg); }
+  .deck-card:nth-child(2) { transform: translate(2px, 3px) rotate(0.5deg); }
+  .deck-card:nth-child(3) { transform: translate(0,0); }
+
+  .deck-wrapper:hover .deck-card:nth-child(3) { transform: translateY(-10px); }
+  .deck-wrapper:hover .deck-card:nth-child(2) { transform: translate(2px, 0px) rotate(0.5deg); }
+
+  .deck-inner {
+    width: 92px;
+    height: 172px;
+    border: 0.5px solid rgba(201,168,76,0.5);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .deck-symbol {
+    font-size: 24px;
+    opacity: 0.6;
+    color: var(--gold);
+  }
+
+  .deck-label {
+    font-family: 'Cinzel', serif;
+    font-size: 8px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    opacity: 0.5;
+  }
+
+  .btn-shuffle {
+    display: inline-block;
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    border: 0.5px solid var(--gold);
+    padding: 14px 40px;
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.2s, color 0.2s;
+    border-radius: 2px;
+  }
+  .btn-shuffle:hover {
+    background: rgba(201,168,76,0.1);
+  }
+
+  /* ── DRAW SCREEN ── */
+  #screen-draw { padding-bottom: 60px; }
+
+  .draw-instruction {
+    text-align: center;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    margin-bottom: 40px;
+  }
+
+  .draw-instruction span {
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+  }
+
+  .cards-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+  }
+
+  .card-slot { text-align: center; }
+
+  .slot-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 10px;
+  }
+
+  .slot-sublabel {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 8px;
+    letter-spacing: 0.05em;
+  }
+
+  /* Flip card */
+  .flip-wrap {
+    perspective: 900px;
+    cursor: pointer;
+    width: 120px;
+    height: 198px;
+  }
+
+  .flipper {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .flipper.flipped { transform: rotateY(180deg); }
+
+  .flip-front, .flip-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    border: 1px solid var(--gold);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .flip-back { transform: rotateY(180deg); }
+
+  .card-face-inner {
+    width: 92px;
+    height: 172px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 6px;
+  }
+
+  .card-num {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    color: var(--gold);
+  }
+
+  .card-icon { font-size: 40px; line-height: 1; }
+
+  .card-name-jp {
+    font-size: 10px;
+    color: var(--gold-light);
+    text-align: center;
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+  }
+
+  .card-name-fr {
+    font-size: 8px;
+    color: var(--text-muted);
+    text-align: center;
+    letter-spacing: 0.03em;
+    font-style: italic;
+  }
+
+  .card-face-inner.reversed {
+    transform: rotate(180deg);
+  }
+
+  /* ── RESULT SCREEN ── */
+  #screen-result { padding-bottom: 80px; }
+
+  .drawn-row {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 48px;
+  }
+
+  .drawn-slot { text-align: center; }
+
+  .drawn-mini {
+    width: 80px;
+    height: 132px;
+    border-radius: 7px;
+    border: 1px solid var(--gold);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 8px;
+    position: relative;
+  }
+
+  .drawn-mini-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .drawn-mini-inner.reversed { transform: rotate(180deg); }
+
+  .drawn-mini-icon { font-size: 26px; line-height: 1; }
+  .drawn-mini-num { font-family: 'Cinzel', serif; font-size: 9px; color: var(--gold); }
+  .drawn-mini-name { font-size: 9px; color: var(--gold-light); text-align: center; line-height: 1.3; }
+
+  .drawn-pos {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    opacity: 0.8;
+    margin-bottom: 3px;
+  }
+
+  .drawn-orient {
+    font-size: 9px;
+    color: var(--text-muted);
+  }
+
+  /* Interpretation cards */
+  .interp-section { margin-bottom: 16px; }
+
+  .interp-card {
+    background: var(--deep2);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 24px 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .interp-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+    opacity: 0.6;
+  }
+
+  .interp-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .interp-mini-card {
+    width: 36px;
+    height: 58px;
+    border-radius: 5px;
+    border: 0.5px solid var(--gold);
+    background: var(--card-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+  .interp-mini-card.reversed { transform: rotate(180deg); }
+
+  .interp-meta { flex: 1; }
+
+  .interp-pos {
+    font-family: 'Cinzel', serif;
+    font-size: 9px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    opacity: 0.8;
+    margin-bottom: 3px;
+  }
+
+  .interp-name {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  .interp-orient {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .interp-text {
+    font-size: 14px;
+    line-height: 2;
+    color: var(--text);
+    letter-spacing: 0.04em;
+  }
+
+  /* Summary */
+  .summary-wrap {
+    margin-top: 32px;
+    background: var(--deep3);
+    border: 0.5px solid rgba(201,168,76,0.5);
+    border-radius: 8px;
+    padding: 28px 32px;
+    text-align: center;
+    position: relative;
+  }
+
+  .summary-wrap::before {
+    content: '✦';
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--deep3);
+    padding: 0 12px;
+    font-size: 12px;
+    color: var(--gold);
+  }
+
+  .summary-label {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    opacity: 0.8;
+    margin-bottom: 16px;
+  }
+
+  .summary-text {
+    font-size: 14px;
+    line-height: 2.1;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  .btn-again {
+    display: block;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    border: 0.5px solid var(--border);
+    padding: 14px 36px;
+    cursor: pointer;
+    background: transparent;
+    transition: background 0.2s;
+    border-radius: 2px;
+    margin: 40px auto 0;
+    width: fit-content;
+  }
+  .btn-again:hover { background: rgba(201,168,76,0.08); }
+
+  /* Fade-in animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeUp 0.5s ease forwards; }
+  .fade-in-delay-1 { animation: fadeUp 0.5s 0.1s ease both; }
+  .fade-in-delay-2 { animation: fadeUp 0.5s 0.2s ease both; }
+  .fade-in-delay-3 { animation: fadeUp 0.5s 0.3s ease both; }
+  .fade-in-delay-4 { animation: fadeUp 0.5s 0.4s ease both; }
+  .fade-in-delay-5 { animation: fadeUp 0.5s 0.5s ease both; }
+
+  /* Responsive */
+  @media (max-width: 500px) {
+    .interp-card { padding: 18px 16px; }
+    header h1 { font-size: 22px; }
+    .summary-wrap { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-ornament">✦ GRANDE ARCANE ✦</div>
+    <h1>Le Tarot de Marseille</h1>
+    <p>過去・現在・未来</p>
+    <div class="divider"><span class="divider-gem">◆</span></div>
+  </header>
+
+  <!-- START -->
+  <div id="screen-start" class="screen active">
+    <p class="intro-text">
+      大アルカナ22枚の中から<br>
+      3枚を引いてください。<br>
+      過去・現在・未来があなたに語りかけます。
+    </p>
+    <div class="deck-wrapper" onclick="startReading()">
+      <div class="deck-stack">
+        <div class="deck-card"><div class="deck-inner"><div class="deck-symbol">✦</div><div class="deck-label">TAROT</div></div></div>
+        <div class="deck-card"><div class="deck-inner"><div class="deck-symbol">✦</div><div class="deck-label">TAROT</div></div></div>
+        <div class="deck-card"><div class="deck-inner"><div class="deck-symbol">✦</div><div class="deck-label">TAROT</div></div></div>
+      </div>
+    </div>
+    <br>
+    <button class="btn-shuffle" onclick="startReading()">カードを引く</button>
+  </div>
+
+  <!-- DRAW -->
+  <div id="screen-draw" class="screen">
+    <p class="draw-instruction">カードに触れて、1枚ずつ引いてください<br><span id="draw-counter">0</span> / 3 枚</p>
+    <div class="cards-row" id="cards-row"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="screen-result" class="screen">
+    <div class="drawn-row" id="drawn-row"></div>
+    <div id="interp-area"></div>
+    <div class="summary-wrap fade-in-delay-5" id="summary-wrap" style="display:none">
+      <div class="summary-label">SYNTHÈSE — 総合メッセージ</div>
+      <p class="summary-text" id="summary-text"></p>
+    </div>
+    <button class="btn-again" onclick="reset()">もう一度占う</button>
+  </div>
+</div>
+
+<script>
+const ARCANA = [
+  { num:"0",   name:"愚者",         nameF:"Le Mat",            sym:"🃏",
+    pos:"自由な魂が新たな旅へと踏み出す時。固定観念を手放し、直感のままに進む勇気があなたにはあります。未知への一歩こそが、最大の可能性を秘めています。",
+    rev:"無謀さや無責任な行動が足を引っ張っています。自由を求めるあまり、現実から逃げていないか省みる必要があります。大切なものを見失わないよう注意して。" },
+  { num:"I",   name:"魔術師",       nameF:"Le Bateleur",       sym:"🎩",
+    pos:"あなたは必要なすべての道具を持っています。意志と技巧で現実を変える力が宿っています。今こそ行動を起こす時。自分の能力を信じて前へ進みましょう。",
+    rev:"才能を持ちながらも、それを活かせていない状態です。詐欺や欺瞞に注意。あるいは自分自身が他者を誤魔化していないか見直してください。" },
+  { num:"II",  name:"女教皇",       nameF:"La Papesse",        sym:"📖",
+    pos:"深い直感と内なる知恵が導いています。今は行動より沈思黙考の時。表面に現れていない真実や隠れた意味に目を向けることで、新たな洞察が生まれます。",
+    rev:"直感を無視し、表面的なことに惑わされています。秘密や情報の隠蔽が関係している可能性も。内なる声に耳を傾けることを怠らないでください。" },
+  { num:"III", name:"女帝",         nameF:"L'Impératrice",     sym:"🌿",
+    pos:"豊かさと創造のエネルギーが満ちています。物質的な充足だけでなく、感情的な豊かさも訪れる兆し。自然の流れに身を委ね、育てることに喜びを見出しましょう。",
+    rev:"創造力の停滞や、豊かさの過剰・欠乏を示します。執着や依存が成長を妨げているかもしれません。バランスを取り戻すことが今の課題です。" },
+  { num:"IV",  name:"皇帝",         nameF:"L'Empéreur",        sym:"⚜️",
+    pos:"強固な意志と秩序があなたの基盤です。リーダーシップを発揮し、構造と規律をもって物事に取り組む時。揺るぎない姿勢が周囲に安心感をもたらします。",
+    rev:"支配欲や硬直した思考が障害になっています。権威への反発、または権力の乱用に注意。柔軟性を持つことで、より良い結果が生まれます。" },
+  { num:"V",   name:"法王",         nameF:"Le Pape",           sym:"✝️",
+    pos:"伝統と精神的な指導が重要な役割を果たしています。信頼できる教えや助言を求めること、あるいはあなた自身が導く立場にある時です。深い信仰が力を与えます。",
+    rev:"形式主義への囚われや、権威への盲目的な服従を示します。自分自身の信念を問い直す時かもしれません。偽の権威に惑わされないよう注意して。" },
+  { num:"VI",  name:"恋人",         nameF:"L'Amoureux",        sym:"💞",
+    pos:"重要な選択の岐路に立っています。愛と欲求、理性と感情の間で揺れているかもしれません。心の声に従い、価値観に基づいた誠実な選択をしてください。",
+    rev:"関係における不調和や、誤った選択の可能性があります。誘惑に負けたり、心と頭が一致しない決断をしていないか確認してください。" },
+  { num:"VII", name:"戦車",         nameF:"Le Chariot",        sym:"🏆",
+    pos:"勝利と前進の時が来ています。意志の力で対立するものを制し、目標に向かって突き進む勢いがあります。自信を持って主導権を握り、成功をつかみましょう。",
+    rev:"方向性の喪失や、自制心の欠如を示します。力任せの行動が裏目に出る恐れがあります。スピードを落とし、進む方向を見直す必要があります。" },
+  { num:"VIII",name:"正義",         nameF:"La Justice",        sym:"⚖️",
+    pos:"公正さと均衡があなたに問われています。客観的な視点で物事を見つめ、正しい判断を下す時です。誠実さと責任感が、良い結果をもたらすでしょう。",
+    rev:"不公正や偏見、責任逃れを示します。不均衡な状況が続いているかもしれません。誠実さを欠いた行為は、やがて自分に返ってくることを忘れずに。" },
+  { num:"IX",  name:"隠者",         nameF:"L'Hermite",         sym:"🕯️",
+    pos:"内省と孤独の中に深い知恵が宿っています。外の喧騒から距離を置き、自分自身と向き合う時間が必要です。内なる光があなたの道を照らしています。",
+    rev:"孤立や引きこもりが問題になっています。過度な内省が現実逃避になっていないか注意を。孤独を恐れ、本当の自分から逃げている可能性もあります。" },
+  { num:"X",   name:"運命の輪",     nameF:"La Roue de Fortune",sym:"☸️",
+    pos:"運命の転換点が訪れています。サイクルの変わり目にいる今、変化を受け入れることで新たな可能性が開きます。流れに乗り、チャンスを逃さないようにしましょう。",
+    rev:"不運や停滞、変化への抵抗を示します。流れに逆らいすぎているかもしれません。自分でコントロールできないことを手放し、柔軟に対応することが大切です。" },
+  { num:"XI",  name:"力",           nameF:"La Force",          sym:"🦁",
+    pos:"内なる強さと優しさで、困難を乗り越える力があります。力任せではなく、忍耐と愛情で状況をコントロールする時。あなたの勇気が周囲を動かします。",
+    rev:"自信の欠如や、内なる恐れが行動を妨げています。衝動的な感情に振り回されていないか注意を。本来の強さを取り戻すことが今の課題です。" },
+  { num:"XII", name:"吊るされた男", nameF:"Le Pendu",          sym:"🔄",
+    pos:"自発的な犠牲と視点の転換が求められています。今は待つ時。手放すことで新たな見方が生まれます。この一時停止が、深い悟りへの扉を開くでしょう。",
+    rev:"無駄な犠牲や、状況への抵抗を示します。変化を恐れて動けない状態かもしれません。長期にわたる膠着状態から抜け出す勇気が必要です。" },
+  { num:"XIII",name:"死神",         nameF:"La Mort",           sym:"🌙",
+    pos:"終わりは同時に始まりです。古いものが去り、新しいものが生まれる変容の時。手放すことへの恐れを乗り越えれば、より豊かな未来が待っています。",
+    rev:"変化への抵抗や、終わりを認めることへの拒絶を示します。停滞と腐敗が続いているかもしれません。必要な終わりを受け入れることが再生への鍵です。" },
+  { num:"XIV", name:"節制",         nameF:"La Tempérance",     sym:"🏺",
+    pos:"調和とバランスが生命力を回復させます。対立するものを融合させ、穏やかな流れの中に答えがあります。忍耐を持って少しずつ進むことが長期的な成功をもたらします。",
+    rev:"不均衡や過剰・不足が問題を生んでいます。焦りや極端な行動が状況を悪化させています。立ち止まり、中庸を取り戻すことが今必要なことです。" },
+  { num:"XV",  name:"悪魔",         nameF:"Le Diable",         sym:"🔥",
+    pos:"物質的な欲求や束縛と向き合う時です。鎖は実は自分でつけたもの。その構造を認識することで、真の自由への第一歩が踏み出せます。",
+    rev:"束縛からの解放が近づいています。長らく囚われていた思考や習慣から自由になれる兆しです。ただし、力を悪用しないよう注意が必要です。" },
+  { num:"XVI", name:"塔",           nameF:"La Maison-Dieu",    sym:"⚡",
+    pos:"突然の崩壊と啓示の時です。築き上げてきたものが壊れることは、より堅固な基盤を作るための準備です。この破壊の中に、本質的な解放が宿っています。",
+    rev:"大きな変化を恐れて現状維持に固執しています。遅れてやってくる崩壊、または内側からの静かな変革が始まっています。変化を受け入れる準備を。" },
+  { num:"XVII",name:"星",           nameF:"L'Étoile",          sym:"⭐",
+    pos:"希望と癒しの光が差し込んでいます。嵐の後の静けさの中に、真の再生が始まります。宇宙があなたを導いています。自分を信じ、未来に希望を持ち続けてください。",
+    rev:"希望を失い、夢を諦めかけています。自己不信や絶望感が前進を妨げています。星の光は消えていません。再び空を見上げ、可能性を信じてみてください。" },
+  { num:"XVIII",name:"月",          nameF:"La Lune",           sym:"🌛",
+    pos:"幻想と現実の境界が曖昧な時です。潜在意識からのメッセージに耳を傾けて。夢や直感が重要な手がかりを示しています。恐れを認めながらも、前に進む勇気を。",
+    rev:"幻想から目覚め、現実を見る力が戻ってきます。長らく誤魔化されてきた真実が明らかになる時。混乱の霧が晴れ、明確な道筋が見えてくるでしょう。" },
+  { num:"XIX", name:"太陽",         nameF:"Le Soleil",         sym:"☀️",
+    pos:"喜びと成功、生命力が溢れています。物事が明確になり、自信を持って前進できる時です。あなたの本質的な輝きが周囲を照らし、良い結果を引き寄せます。",
+    rev:"成功が遅れたり、自信過剰になっている可能性があります。表面的な幸せに満足せず、本質的な喜びを見つけることが大切です。内なる太陽を取り戻してください。" },
+  { num:"XX",  name:"審判",         nameF:"Le Jugement",       sym:"📯",
+    pos:"覚醒と再生の呼びかけが聞こえています。過去を清算し、より高い使命に目覚める時です。内なる呼びかけに応え、新たな自分として世界に出ていく勇気を持ってください。",
+    rev:"自己評価の誤りや、内なる呼びかけへの抵抗があります。過去の罪悪感や後悔が前進を妨げています。自分を赦し、再生のチャンスを受け入れてください。" },
+  { num:"XXI", name:"世界",         nameF:"Le Monde",          sym:"🌍",
+    pos:"完成と達成の時が訪れています。一つのサイクルが見事に完了し、統合と調和が実現しています。この成功を祝いながら、次の大きな旅への扉が開かれようとしています。",
+    rev:"完成間近で足踏みしています。最後の一歩を踏み出せない何かが妨げています。小さな部分の完成にこだわらず、全体的な成就を目指すことが大切です。" }
+];
+
+const POSITIONS = ["過去","現在","未来"];
+const POSITIONS_FR = ["PASSÉ","PRÉSENT","FUTUR"];
+const POSITION_DESC = ["過去の影響・背景","現在の状況・本質","未来の方向性・可能性"];
+
+const SUMMARIES = [
+  (c) => `${c[0].name}が示す過去の影響を受けながら、${c[1].name}の現在を生きるあなたへ。${c[2].name}が示す未来は、今の選択にかかっています。内なる声に従い、一歩ずつ前へ進んでください。`,
+];
+
+let drawnCards = [], flippedCount = 0;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function startReading() {
+  const deck = shuffle(ARCANA.map(c=>({...c, reversed: Math.random()<0.35})));
+  drawnCards = deck.slice(0,3);
+  flippedCount = 0;
+
+  const row = document.getElementById('cards-row');
+  row.innerHTML = '';
+
+  drawnCards.forEach((card, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'card-slot';
+    slot.innerHTML = `
+      <div class="slot-label">${POSITIONS_FR[i]}</div>
+      <div class="flip-wrap" onclick="flipCard(${i})" id="fw-${i}">
+        <div class="flipper" id="flipper-${i}">
+          <div class="flip-front">
+            <div class="deck-inner" style="width:92px;height:172px;">
+              <div class="deck-symbol" style="font-size:20px">✦</div>
+              <div class="deck-label">TAROT</div>
+            </div>
+          </div>
+          <div class="flip-back">
+            <div class="card-face-inner ${card.reversed?'reversed':''}">
+              <div class="card-num">${card.num}</div>
+              <div class="card-icon">${card.sym}</div>
+              <div class="card-name-jp">${card.name}</div>
+              <div class="card-name-fr">${card.nameF}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="slot-sublabel">${POSITION_DESC[i]}</div>`;
+    row.appendChild(slot);
+  });
+
+  showScreen('draw');
+  document.getElementById('draw-counter').textContent = '0';
+}
+
+function flipCard(i) {
+  const flipper = document.getElementById(`flipper-${i}`);
+  if (flipper.classList.contains('flipped')) return;
+  flipper.classList.add('flipped');
+  flippedCount++;
+  document.getElementById('draw-counter').textContent = flippedCount;
+  if (flippedCount === 3) setTimeout(showResults, 800);
+}
+
+function showResults() {
+  const drawnRow = document.getElementById('drawn-row');
+  drawnRow.innerHTML = '';
+  drawnCards.forEach((card, i) => {
+    const div = document.createElement('div');
+    div.className = `drawn-slot fade-in-delay-${i+1}`;
+    div.innerHTML = `
+      <div class="drawn-pos">${POSITIONS_FR[i]}</div>
+      <div class="drawn-mini">
+        <div class="drawn-mini-inner ${card.reversed?'reversed':''}">
+          <div class="drawn-mini-icon">${card.sym}</div>
+          <div class="drawn-mini-num">${card.num}</div>
+          <div class="drawn-mini-name">${card.name}</div>
+        </div>
+      </div>
+      <div class="drawn-orient">${card.reversed?'逆位置':'正位置'}</div>`;
+    drawnRow.appendChild(div);
+  });
+
+  const area = document.getElementById('interp-area');
+  area.innerHTML = '';
+  drawnCards.forEach((card, i) => {
+    const text = card.reversed ? card.rev : card.pos;
+    const div = document.createElement('div');
+    div.className = `interp-section fade-in-delay-${i+2}`;
+    div.innerHTML = `
+      <div class="interp-card">
+        <div class="interp-header">
+          <div class="interp-mini-card ${card.reversed?'reversed':''}">${card.sym}</div>
+          <div class="interp-meta">
+            <div class="interp-pos">${POSITIONS_FR[i]} — ${POSITIONS[i]}</div>
+            <div class="interp-name">${card.num}. ${card.name}（${card.nameF}）</div>
+            <div class="interp-orient">${card.reversed?'逆位置':'正位置'}</div>
+          </div>
+        </div>
+        <p class="interp-text">${text}</p>
+      </div>`;
+    area.appendChild(div);
+  });
+
+  // Summary
+  const summary = generateSummary(drawnCards);
+  document.getElementById('summary-text').textContent = summary;
+  document.getElementById('summary-wrap').style.display = 'block';
+
+  showScreen('result');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function generateSummary(cards) {
+  const themes = cards.map(c => c.reversed
+    ? `${c.name}（逆）の${c.reversed ? '試練' : '恵み'}`
+    : `${c.name}の導き`
+  );
+  const templates = [
+    `過去に${cards[0].name}が示した${cards[0].reversed?'課題':'経験'}が、現在の${cards[1].name}という状況を生み出しています。未来に${cards[2].name}が待ち受ける今、あなたに必要なのは${cards[1].reversed?'現状を直視する勇気':'自分を信じる心'}です。この3枚のカードはひとつの物語を語っています。過去から学び、現在を誠実に生き、未来へ向けて一歩を踏み出してください。`,
+    `${cards[0].name}から${cards[1].name}へと続く流れの中に、あなたの本質的なテーマが見えます。${cards[2].name}が指し示す未来は、決して固定されたものではありません。今この瞬間の選択が、これからの道を作っていきます。カードはあなたの可能性を語っています。`,
+    `3枚のカードが紡ぐ物語——${cards[0].name}、${cards[1].name}、そして${cards[2].name}。過去の影響を受け入れ、現在の状況と正直に向き合うことで、未来への扉が開かれます。タロットはあなた自身の内なる声を映す鏡。今日のリーディングが、あなたの歩みの小さな灯りになれば幸いです。`
+  ];
+  return templates[Math.floor(Math.random() * templates.length)];
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(`screen-${id}`).classList.add('active');
+}
+
+function reset() {
+  drawnCards = []; flippedCount = 0;
+  showScreen('start');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
